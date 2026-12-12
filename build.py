@@ -23,7 +23,9 @@ else:
           z=get(REPO+pkg(path),os.path.join(SDK,name+'.zip')); tmp=d+'_x'; zipfile.ZipFile(z).extractall(tmp)
           os.rename(os.path.join(tmp,os.listdir(tmp)[0]),d); shutil.rmtree(tmp)
   BT=os.path.join(SDK,'bt'); JAR=os.path.join(SDK,'platform','android.jar')
-for f in glob.glob(BT+'/*'): os.chmod(f,0o755)
+for f in glob.glob(BT+'/*'):
+    try: os.chmod(f,0o755)
+    except OSError: pass
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/classes'); os.makedirs(OUT+'/dex')
 sh(BT+'/aapt2','compile','--dir',APP+'/res','-o',OUT+'/res.zip')
 sh(BT+'/aapt2','link','-I',JAR,'--manifest',APP+'/AndroidManifest.xml','-A',APP+'/assets','-o',OUT+'/base.apk',OUT+'/res.zip','--java',OUT+'/gen','--auto-add-overlay')
