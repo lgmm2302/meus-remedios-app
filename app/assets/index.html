@@ -222,7 +222,7 @@ function load(){try{D=JSON.parse(A?A.getData():localStorage.getItem("mr")||"null
   {id:"omega_n",name:"Ômega 3",color:"#e8a400",slots:["n"],info:"omega"},{id:"lipitor",name:"Lipitor",color:"#0c8599",slots:["n"],info:"lipitor"},
   {id:"coglive",name:"Coglive",color:"#c2255c",slots:["n"],info:"coglive"}],log:{}}}
  D.log=D.log||{};
- const PH={benicar:["benicar.jpg","40 mg"],coglive:["coglive.jpg","16 mg"]};D.meds.forEach(m=>{const x=PH[m.id];if(x&&!m.photo){m.photo=x[0];if(!m.dose)m.dose=x[1]}})}
+ const PH={benicar:["benicar.jpg","40 mg"],coglive:["coglive.jpg","16 mg"],concor:["concor.jpg","1,25 mg"],lipitor:["lipitor.jpg","20 mg"],voextor:["voextor.jpg","10 mg"],omega_t:["omega.jpg","Omegafor Plus"],omega_n:["omega.jpg","Omegafor Plus"]};D.meds.forEach(m=>{const x=PH[m.id];if(x&&!m.photo){m.photo=x[0];if(!m.dose)m.dose=x[1]}})}
 function save(){const keys=Object.keys(D.log).sort();while(keys.length>90)delete D.log[keys.shift()];
  const j=JSON.stringify(D);if(A)A.saveData(j);else try{localStorage.setItem("mr",j)}catch(e){}}
 

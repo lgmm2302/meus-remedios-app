@@ -38,11 +38,11 @@ public final class Store {
     public static String defaults() {
         return "{\"slots\":{\"m\":\"08:00\",\"t\":\"13:00\",\"n\":\"19:30\"},\"meds\":["
             + med("benicar", "Benicar", "#d9480f", "m").replace("}", ",\"photo\":\"benicar.jpg\",\"dose\":\"40 mg\"}")
-            + "," + med("concor", "Concor", "#1c7ed6", "m")
-            + "," + med("voextor", "Voextor", "#7048e8", "m")
-            + "," + med("omega_t", "Ômega 3", "#e8a400", "t")
-            + "," + med("omega_n", "Ômega 3", "#e8a400", "n")
-            + "," + med("lipitor", "Lipitor", "#0c8599", "n")
+            + "," + med("concor", "Concor", "#1c7ed6", "m").replace("}", ",\"photo\":\"concor.jpg\",\"dose\":\"1,25 mg\"}")
+            + "," + med("voextor", "Voextor", "#7048e8", "m").replace("}", ",\"photo\":\"voextor.jpg\",\"dose\":\"10 mg\"}")
+            + "," + med("omega_t", "Ômega 3", "#e8a400", "t").replace("}", ",\"photo\":\"omega.jpg\",\"dose\":\"Omegafor Plus\"}")
+            + "," + med("omega_n", "Ômega 3", "#e8a400", "n").replace("}", ",\"photo\":\"omega.jpg\",\"dose\":\"Omegafor Plus\"}")
+            + "," + med("lipitor", "Lipitor", "#0c8599", "n").replace("}", ",\"photo\":\"lipitor.jpg\",\"dose\":\"20 mg\"}")
             + "," + med("coglive", "Coglive", "#c2255c", "n").replace("}", ",\"photo\":\"coglive.jpg\",\"dose\":\"16 mg\"}")
             + "],\"log\":{}}";
     }
