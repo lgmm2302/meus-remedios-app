@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Meus Remédios</title>
+<style>
+@font-face{font-family:AH;src:url(f400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:AH;src:url(f700.woff2) format("woff2");font-weight:700}
+:root{--navy:#12355b;--ink:#12233a;--mute:#4a5a6e;--bg:#f4f6f9;--line:#dde3ea;--orange:#ff7a1a;--green:#0f8a4b;--red:#c4281c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:20px/1.4 AH,Roboto,sans-serif;overflow-x:hidden;user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;border-radius:18px;background:none}
+button:active{transform:scale(.98)}
+h1,h2,p{margin:0}
+.scr{display:none;min-height:100%;padding-bottom:104px}
+.scr.on{display:block}
+.full{padding-bottom:0}
+.pad{padding:16px;display:flex;flex-direction:column;gap:14px}
+.top{background:var(--navy);color:#fff;padding:22px 20px}
+.top .d{font-size:21px}
+.top .c{font-size:66px;font-weight:700;line-height:1}
+.top .z{font-size:16px;opacity:.85}
+.back{display:flex;align-items:center;gap:8px;color:#fff;font-size:21px;font-weight:700;min-height:48px;padding:0}
+.next{display:block;width:100%;text-align:left;background:var(--orange);color:#1d1206;padding:16px 20px;border-radius:0}
+.next b{display:block;font-size:27px;line-height:1.15}
+.next.ok{background:var(--green);color:#fff}
+.next.late{background:var(--red);color:#fff}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.card.ok{border-color:var(--green)}.card.late{border-color:var(--red)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#e8eef5;font-size:25px;font-weight:700}
+.ch .st{font-size:16px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff}
+.card.ok .st{background:var(--green);color:#fff}.card.late .st{background:var(--red);color:#fff}
+.row{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid #e6eaef;min-height:72px;width:100%;text-align:left;border-radius:0}
+.pill{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.nm{flex:1;display:flex;flex-direction:column}
+.nm b{font-size:24px;line-height:1.15}
+.nm span{font-size:17px;color:var(--mute)}
+.box{flex:none;width:52px;height:52px;border-radius:14px;border:3px solid #9aa8b8;display:grid;place-items:center;background:#fff}
+.box.on{background:var(--green);border-color:var(--green)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:92px;border-radius:24px;font-weight:700;font-size:30px;text-align:center;line-height:1.1}
+.big small{font-size:17px;font-weight:400;margin-top:4px}
+.navy{background:var(--navy);color:#fff}.green{background:var(--green);color:#fff}.white{background:#fff;color:var(--ink)}
+.ghost{border:2px dashed var(--navy);color:var(--navy);font-weight:700;min-height:64px;font-size:21px;display:flex;align-items:center;justify-content:center;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;border-radius:0;font-size:16px;font-weight:700;color:var(--mute);min-height:80px}
+nav button.on{color:var(--navy);background:#e8eef5}
+.alarm{background:var(--orange);color:#1d1206;padding:26px 20px 24px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+.wait{background:var(--navy);color:#fff;padding:26px 20px 24px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.list{background:#fff;color:var(--ink);border-radius:22px;padding:4px 0}
+.list .lh{font-size:17px;font-weight:700;color:var(--mute);padding:10px 16px 4px}
+.cd{font-size:96px;font-weight:700;line-height:1;color:#ffb37a;font-variant-numeric:tabular-nums}
+.sec{background:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.sec .k{font-size:16px;font-weight:700;color:var(--mute)}
+.sec.warn{background:#fff4e6}.sec.warn .k{color:#8a4b00}
+label{font-size:19px;font-weight:700}
+input[type=text],input[type=time]{width:100%;font-size:22px;padding:14px;border-radius:14px;border:2px solid #b8c4d2;background:#fff}
+input:focus{outline:3px solid var(--orange);border-color:var(--orange)}
+.opt{display:flex;align-items:center;gap:14px;min-height:66px;padding:0 16px;border-radius:16px;border:2px solid #b8c4d2;background:#fff;width:100%;text-align:left}
+.opt.on{border-color:var(--green);background:#e7f6ee}
+.opt b{flex:1;font-size:23px}
+.sw{display:flex;gap:12px;flex-wrap:wrap}
+.sw button{width:52px;height:52px;border-radius:50%;border:4px solid transparent}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:18px}
+.grid .h{font-weight:700;text-align:center;font-size:17px}
+.cell{border-radius:12px;padding:10px 0;text-align:center;font-weight:700;color:#fff}
+.c-ok{background:var(--green)}.c-no{background:var(--red)}.c-part{background:var(--orange)}.c-fut{background:#e6eaef;color:var(--mute)}.c-none{background:transparent;color:var(--mute)}
+.perm{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.perm.bad{border-color:var(--red)}
+.perm .t{flex:1}.perm .t b{display:block;font-size:20px}.perm .t span{font-size:16px;color:var(--mute)}
+.perm button{background:var(--navy);color:#fff;font-weight:700;padding:10px 14px;font-size:17px;min-height:48px}
+.okb{color:var(--green);font-weight:700;font-size:18px}
+#dlg{position:fixed;inset:0;background:rgba(10,20,35,.6);display:none;align-items:flex-end;z-index:20}
+#dlg.on{display:flex}
+#dlg .in{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:24px 18px 22px;display:flex;flex-direction:column;gap:12px}
+#dlg h2{font-size:28px;line-height:1.15;text-align:center}
+#dlg p{font-size:20px;text-align:center;color:var(--mute)}
+.note{font-size:16px;color:var(--mute)}
+.done{background:var(--green);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.done h1{font-size:46px}
+</style>
+</head>
+<body>
+
+<!-- HOJE -->
+<section class="scr" id="s-home">
+  <div class="top"><div class="d" id="hDate"></div><div class="c" id="hClock">--:--</div><div class="z">horário de Brasília</div></div>
+  <button class="next" id="hNext" type="button"></button>
+  <div class="pad" id="hList"></div>
+</section>
+
+<!-- SEMANA -->
+<section class="scr" id="s-week">
+  <div class="top"><h1 style="font-size:36px">Últimos 7 dias</h1><div class="z" style="margin-top:6px">Veja se algum remédio ficou para trás</div></div>
+  <div class="pad"><div class="sec"><div class="grid" id="wGrid"></div></div>
+  <div class="sec"><div class="grid" style="grid-template-columns:auto 1fr;gap:10px 12px;font-size:18px">
+    <div class="cell c-ok" style="width:52px">✓</div><div>Tomou todos</div>
+    <div class="cell c-part" style="width:52px">½</div><div>Tomou só alguns</div>
+    <div class="cell c-no" style="width:52px">✗</div><div>Não marcou</div>
+  </div></div></div>
+</section>
+
+<!-- REMÉDIOS -->
+<section class="scr" id="s-meds">
+  <div class="top"><h1 style="font-size:36px">Meus remédios</h1><div class="z" style="margin-top:6px">Toque em um remédio para ver para que serve</div></div>
+  <div class="pad"><div class="card" id="mList"></div>
+    <button class="ghost" type="button" id="addBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Adicionar remédio</button>
+  </div>
+</section>
+
+<!-- FICHA -->
+<section class="scr" id="s-info">
+  <div class="top" id="iTop"><button class="back" type="button" data-back><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
+    <h1 id="iName" style="font-size:44px;line-height:1.05;margin-top:6px"></h1><div id="iSub" style="font-size:20px;margin-top:4px"></div></div>
+  <div class="pad" id="iBody"></div>
+</section>
+
+<!-- EDITAR -->
+<section class="scr" id="s-edit">
+  <div class="top"><button class="back" type="button" data-back><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
+    <h1 id="eTitle" style="font-size:36px;margin-top:6px">Novo remédio</h1></div>
+  <div class="pad">
+    <div style="display:flex;flex-direction:column;gap:6px"><label for="eName">Nome do remédio</label><input type="text" id="eName" autocomplete="off" placeholder="Ex.: Losartana"></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><label for="eWhat">Para que serve</label><input type="text" id="eWhat" autocomplete="off" placeholder="Ex.: Pressão alta"></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><label for="eDose">Quanto tomar (opcional)</label><input type="text" id="eDose" autocomplete="off" placeholder="Ex.: 1 comprimido"></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><label>Em quais horários?</label><div id="eSlots" style="display:flex;flex-direction:column;gap:8px"></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><label>Cor para reconhecer</label><div class="sw" id="eColors"></div></div>
+    <button class="big green" type="button" id="eSave" style="min-height:76px;font-size:26px">Salvar remédio</button>
+    <button class="big white" type="button" id="eDel" style="min-height:64px;font-size:21px;color:var(--red);border:2px solid var(--red)">Apagar este remédio</button>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section class="scr" id="s-set">
+  <div class="top"><h1 style="font-size:36px">Ajustes</h1><div class="z" style="margin-top:6px">Horários e alarme</div></div>
+  <div class="pad">
+    <div class="sec"><div class="k">HORÁRIOS (DE BRASÍLIA)</div><div id="tSlots" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"></div>
+      <button class="big navy" type="button" id="tSave" style="min-height:64px;font-size:22px;margin-top:10px">Salvar horários</button><div class="okb" id="tMsg"></div></div>
+    <div class="k" style="font-size:16px;font-weight:700;color:var(--mute);margin-top:6px">PARA O ALARME TOCAR COM O CELULAR BLOQUEADO</div>
+    <div id="perms" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="big white" type="button" id="test" style="border:2px solid var(--navy);min-height:76px;font-size:22px">Testar alarme<small>toca daqui a 1 minuto — pode bloquear a tela</small></button>
+    <div class="okb" id="testMsg"></div>
+    <p class="note">As informações dos remédios são um resumo simples da bula. Siga sempre a receita do médico.</p>
+  </div>
+</section>
+
+<!-- ALARME -->
+<section class="scr full" id="s-alarm"><div class="alarm">
+  <div class="center"><svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#1d1206" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <h1 style="font-size:42px;line-height:1.05">Hora do remédio!</h1><div style="font-size:26px;font-weight:700" id="aWhen"></div></div>
+  <div class="list"><div class="lh" id="aCount"></div><div id="aList"></div></div>
+  <div style="flex:1"></div>
+  <button class="big navy" type="button" id="aGo">VOU TOMAR<small>o alarme volta em 5 minutos</small></button>
+  <div style="font-size:18px;font-weight:700;text-align:center">Toque em “Vou tomar” e vá buscar os remédios.</div>
+</div></section>
+
+<!-- AGUARDANDO -->
+<section class="scr full" id="s-wait"><div class="wait">
+  <div class="center"><div style="font-size:23px;font-weight:700">Vá buscar seus remédios</div><div class="cd" id="wCd">5:00</div><div style="font-size:18px">quando chegar a zero, o alarme toca de novo</div></div>
+  <div class="list"><div class="lh">TOQUE EM CADA UM DEPOIS DE ENGOLIR:</div><div id="wList"></div></div>
+  <div style="flex:1"></div>
+  <button class="big green" type="button" id="wAll">JÁ TOMEI TODOS<small>só toque depois de tomar</small></button>
+</div></section>
+
+<!-- PRONTO -->
+<section class="scr full" id="s-done"><div class="done">
+  <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+  <h1>Muito bem!</h1><p style="font-size:24px" id="dTxt">Todos os remédios foram tomados.</p>
+  <button class="big white" type="button" id="dOk" style="margin-top:20px">OK</button>
+</div></section>
+
+<nav id="nav">
+  <button type="button" data-tab="home"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoje</button>
+  <button type="button" data-tab="week"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</button>
+  <button type="button" data-tab="meds"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.7 8.7l4.6 6.6"/></svg>Remédios</button>
+  <button type="button" data-tab="set"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<div id="dlg" role="dialog"><div class="in"><h2 id="dlgT"></h2><p id="dlgP"></p>
+  <button class="big green" type="button" id="dlgY" style="min-height:76px;font-size:26px"></button>
+  <button class="big white" type="button" id="dlgN" style="min-height:64px;font-size:22px;border:2px solid #b8c4d2">Ainda não</button></div></div>
+
+<script>
+{
+/* ---------- informações dos remédios (resumo da bula, linguagem simples) ---------- */
+const INFO={
+ benicar:{sub:"olmesartana",what:"Pressão alta",serve:"Controla a pressão alta e ajuda a proteger o coração, os rins e o cérebro.",como:"Pode tomar com ou sem comida, sempre no mesmo horário.",at:"Se sentir tontura, levante-se devagar da cama ou da cadeira."},
+ concor:{sub:"bisoprolol",what:"Pressão e coração",serve:"Deixa o coração bater mais calmo e ajuda a controlar a pressão.",como:"Tome de manhã, com um copo de água. Não mastigue.",at:"Não pare de tomar de repente: isso pode fazer mal ao coração. Fale antes com o médico."},
+ voextor:{sub:"vortioxetina",what:"Humor e ânimo",serve:"Ajuda no humor, no ânimo e na tristeza do dia a dia.",como:"Engula inteiro, sem partir nem mastigar. Pode tomar com ou sem comida.",at:"A melhora vem aos poucos, em semanas. Não pare sem falar com o médico. Enjoo pode acontecer no começo."},
+ omega:{sub:"óleo de peixe",what:"Suplemento",serve:"Suplemento de gordura boa, que ajuda a saúde do coração.",como:"Tome junto com a refeição, para não dar gosto de peixe.",at:"Avise o médico se for fazer alguma cirurgia."},
+ lipitor:{sub:"atorvastatina",what:"Colesterol",serve:"Baixa o colesterol e protege o coração e as veias.",como:"Tome sempre no mesmo horário, com ou sem comida.",at:"Avise o médico se tiver dor ou fraqueza forte nos músculos sem motivo."},
+ coglive:{sub:"galantamina",what:"Memória",serve:"Ajuda a memória e o raciocínio no dia a dia.",como:"Engula a cápsula inteira, com bastante água.",at:"Pode dar tontura ou sono nas primeiras semanas. Beba água durante o dia. Não pare sem falar com o médico."}
+};
+const ALIAS={"benicar":"benicar","olmesartana":"benicar","concor":"concor","bisoprolol":"concor","voextor":"voextor","vortioxetina":"voextor","omega 3":"omega","ômega 3":"omega","omega3":"omega","ômega":"omega","omega":"omega","lipitor":"lipitor","atorvastatina":"lipitor","coglive":"coglive","galantamina":"coglive"};
+const COLORS=[["#d9480f","Laranja"],["#1c7ed6","Azul"],["#7048e8","Roxo"],["#e8a400","Amarelo"],["#0c8599","Verde-água"],["#c2255c","Rosa"],["#2f9e44","Verde"],["#495057","Cinza"]];
+const SL=["m","t","n"],SN={m:"Manhã",t:"Tarde",n:"Noite"};
+const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const A=window.Android||null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PILL='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.7 8.7l4.6 6.6"/></svg>';
+const CHECK='<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6"><path d="M5 12.5l5 5L19 7"/></svg>';
+
+/* ---------- dados ---------- */
+let D;
+function load(){try{D=JSON.parse(A?A.getData():localStorage.getItem("mr")||"null")}catch(e){D=null}
+ if(!D||!D.meds){D={slots:{m:"08:00",t:"13:00",n:"19:30"},meds:[
+  {id:"benicar",name:"Benicar",color:"#d9480f",slots:["m"],info:"benicar"},{id:"concor",name:"Concor",color:"#1c7ed6",slots:["m"],info:"concor"},
+  {id:"voextor",name:"Voextor",color:"#7048e8",slots:["m"],info:"voextor"},{id:"omega_t",name:"Ômega 3",color:"#e8a400",slots:["t"],info:"omega"},
+  {id:"omega_n",name:"Ômega 3",color:"#e8a400",slots:["n"],info:"omega"},{id:"lipitor",name:"Lipitor",color:"#0c8599",slots:["n"],info:"lipitor"},
+  {id:"coglive",name:"Coglive",color:"#c2255c",slots:["n"],info:"coglive"}],log:{}}}
+ D.log=D.log||{};}
+function save(){const keys=Object.keys(D.log).sort();while(keys.length>90)delete D.log[keys.shift()];
+ const j=JSON.stringify(D);if(A)A.saveData(j);else try{localStorage.setItem("mr",j)}catch(e){}}
+
+/* ---------- relógio de Brasília ---------- */
+function now(){ // {date:"YYYY-MM-DD",h,mi,s,dow(0=dom)}
+ if(A){const s=A.clock();const[d,t,e]=s.split(" ");const[h,mi,se]=t.split(":").map(Number);return{date:d,h,mi,s:se,dow:Number(e)%7}}
+ const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return{date:`${p.year}-${p.month}-${p.day}`,h:Number(p.hour)%24,mi:Number(p.minute),s:Number(p.second),dow:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)}}
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const nowM=n=>n.h*60+n.mi;
+const hhmm=n=>String(n.h).padStart(2,"0")+":"+String(n.mi).padStart(2,"0");
+const showT=t=>{const[a,b]=t.split(":");return Number(a)+":"+b};
+const addDays=(ds,k)=>{const d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10)};
+
+const medsOf=s=>D.meds.filter(m=>m.slots.includes(s));
+const rec=(date,s)=>((D.log[date]||{})[s])||{};
+const isTaken=(date,s,id)=>!!rec(date,s)[id];
+function mark(s,id,on){const n=now();const day=D.log[n.date]||(D.log[n.date]={});const r=day[s]||(day[s]={});if(on)r[id]=hhmm(n);else delete r[id];save();}
+const left=(date,s)=>medsOf(s).filter(m=>!isTaken(date,s,m.id));
+const infoOf=m=>INFO[m.info]||{};
+const whatOf=m=>m.what||infoOf(m).what||"";
+
+/* ---------- navegação ---------- */
+let cur="home",stack=[],alarmSlot=null,waitEnd=0,editId=null,editSlots={},editColor=COLORS[0][0];
+function show(id,push){if(push)stack.push(cur);cur=id;document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+ $("nav").style.display=["alarm","wait","done"].includes(id)?"none":"grid";
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render();}
+window.goBack=()=>{if(["alarm","wait"].includes(cur))return true;if(stack.length){show(stack.pop());return true}if(cur!=="home"){show("home");return true}return false};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{stack=[];show(b.dataset.tab)});
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>goBack());
+
+/* ---------- diálogo de confirmação ---------- */
+let dlgCb=null;
+function ask(t,p,yes,cb){$("dlgT").textContent=t;$("dlgP").textContent=p;$("dlgY").textContent=yes;dlgCb=cb;$("dlg").classList.add("on")}
+$("dlgY").onclick=()=>{$("dlg").classList.remove("on");dlgCb&&dlgCb()};
+$("dlgN").onclick=()=>$("dlg").classList.remove("on");
+
+/* ---------- telas ---------- */
+function rowHTML(m,s,date,mode){const t=isTaken(date,s,m.id),r=rec(date,s)[m.id];
+ const sub=t?`<span style="color:var(--green);font-weight:700">Tomado às ${esc(r)}</span>`:`<span>${esc(whatOf(m))}${m.dose?" · "+esc(m.dose):""}</span>`;
+ return `<div class="row"><button type="button" class="pill" style="background:${esc(m.color)}" data-info="${esc(m.id)}" aria-label="Ver ${esc(m.name)}">${PILL}</button>
+  <button type="button" class="nm" style="text-align:left;padding:0;border-radius:0" data-info="${esc(m.id)}"><b>${esc(m.name)}</b>${sub}</button>
+  <button type="button" class="box ${t?"on":""}" data-mark="${esc(m.id)}" data-s="${s}" data-mode="${mode}" aria-label="Marcar ${esc(m.name)}">${t?CHECK:""}</button></div>`}
+
+function renderHome(){const n=now(),nm=nowM(n);
+ $("hDate").textContent=DIAS[n.dow].replace(/^./,c=>c.toUpperCase())+", "+Number(n.date.slice(8))+" de "+MES[Number(n.date.slice(5,7))-1];
+ $("hClock").textContent=hhmm(n);
+ $("hList").innerHTML=SL.filter(s=>medsOf(s).length).map(s=>{const l=left(n.date,s).length,tot=medsOf(s).length,t=mins(D.slots[s]);
+  const st=!l?"ok":nm>=t+30?"late":"";const lab=!l?"Tudo tomado":nm>=t+30?"Atrasado":nm>=t?"Agora":"Mais tarde";
+  return `<div class="card ${st}"><div class="ch"><span>${SN[s]} · ${showT(D.slots[s])}</span><span class="st">${lab}</span></div>${medsOf(s).map(m=>rowHTML(m,s,n.date,"home")).join("")}</div>`}).join("")+
+  `<p class="note" style="text-align:center">Toque no quadrado só depois de tomar o remédio.</p>`;
+ const pend=SL.filter(s=>left(n.date,s).length);const nb=$("hNext");
+ if(!pend.length){nb.className="next ok";nb.innerHTML="<span style='font-size:17px;font-weight:700'>HOJE</span><b>Todos os remédios tomados!</b><span>Muito bem.</span>";nb.onclick=null;return}
+ const due=pend.filter(s=>mins(D.slots[s])<=nm),fut=pend.filter(s=>mins(D.slots[s])>nm);
+ if(due.length){const s=due[0],k=left(n.date,s).length;nb.className="next late";nb.innerHTML=`<span style='font-size:17px;font-weight:700'>FALTA TOMAR · ${SN[s].toUpperCase()}</span><b>${k} remédio${k>1?"s":""} de ${showT(D.slots[s])}</b><span>Toque aqui para tomar agora</span>`;nb.onclick=()=>openAlarm(s,true)}
+ else{const s=fut[0],d=mins(D.slots[s])-nm,k=left(n.date,s).length,h=Math.floor(d/60),r=d%60;
+  nb.className="next";nb.innerHTML=`<span style='font-size:17px;font-weight:700'>PRÓXIMO: ${SN[s].toUpperCase()}, ÀS ${showT(D.slots[s])}</span><b>Faltam ${h?h+" h ":""}${r?r+" min":""}</b><span>${k} remédio${k>1?"s":""} para tomar</span>`;nb.onclick=null}}
+
+function renderWeek(){const n=now(),nm=nowM(n);let g='<div></div>'+SL.map(s=>`<div class="h">${SN[s]}</div>`).join("");
+ for(let j=6;j>=0;j--){const d=addDays(n.date,-j),dd=new Date(d+"T12:00:00Z");
+  g+=`<div style="font-weight:${j?400:700}">${j?DIAS[dd.getUTCDay()].slice(0,3)+" "+dd.getUTCDate():"Hoje"}</div>`+SL.map(s=>{const tot=medsOf(s).length;if(!tot)return '<div class="cell c-none">–</div>';
+   const k=medsOf(s).filter(m=>isTaken(d,s,m.id)).length;const fut=!j&&nm<mins(D.slots[s])&&k<tot;
+   const c=k===tot?"ok":fut?"fut":k?"part":"no";return `<div class="cell c-${c}">${{ok:"✓",part:"½",no:"✗",fut:"·"}[c]}</div>`}).join("")}
+ $("wGrid").innerHTML=g}
+
+function renderMeds(){$("mList").innerHTML=D.meds.map((m,i)=>`<button type="button" class="row" style="${i?"":"border-top:0"}" data-info="${esc(m.id)}"><span class="pill" style="background:${esc(m.color)}">${PILL}</span><span class="nm"><b>${esc(m.name)}</b><span>${m.slots.map(s=>SN[s]+" "+showT(D.slots[s])).join(" · ")}</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4a5a6e" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button>`).join("")||'<div class="row">Nenhum remédio ainda.</div>'}
+
+let infoId=null;
+function renderInfo(){const m=D.meds.find(x=>x.id===infoId);if(!m)return;const I=infoOf(m);
+ $("iTop").style.background=m.color;$("iName").textContent=m.name;
+ $("iSub").textContent=[I.sub,m.slots.map(s=>SN[s]+", às "+showT(D.slots[s])).join(" e ")].filter(Boolean).join(" · ");
+ const sec=(k,v,c)=>v?`<div class="sec ${c||""}"><div class="k">${k}</div><div style="font-size:21px;line-height:1.35">${esc(v)}</div></div>`:"";
+ $("iBody").innerHTML=sec("PARA QUE SERVE",I.serve||m.what)+sec("QUANTO TOMAR",m.dose)+sec("COMO TOMAR",I.como)+sec("ATENÇÃO",I.at,"warn")+
+  (I.serve?'<p class="note">Resumo simples da bula. Siga sempre a receita do médico.</p>':"")+
+  `<button class="big navy" type="button" id="iEdit" style="min-height:66px;font-size:22px">Mudar este remédio</button>`;
+ $("iEdit").onclick=()=>openEdit(m.id)}
+
+function openEdit(id){editId=id;const m=D.meds.find(x=>x.id===id);
+ $("eTitle").textContent=m?"Mudar remédio":"Novo remédio";$("eName").value=m?m.name:"";$("eWhat").value=m?(m.what||infoOf(m).what||""):"";$("eDose").value=m&&m.dose||"";
+ editSlots={};(m?m.slots:["m"]).forEach(s=>editSlots[s]=1);editColor=m?m.color:COLORS[D.meds.length%COLORS.length][0];$("eDel").style.display=m?"flex":"none";show("edit",true)}
+function renderEdit(){
+ $("eSlots").innerHTML=SL.map(s=>`<button type="button" class="opt ${editSlots[s]?"on":""}" data-slot="${s}"><b>${SN[s]}</b><span style="font-size:22px;font-weight:700">${showT(D.slots[s])}</span><span class="box ${editSlots[s]?"on":""}" style="width:40px;height:40px">${editSlots[s]?CHECK:""}</span></button>`).join("");
+ $("eColors").innerHTML=COLORS.map(([h,l])=>`<button type="button" class="${h===editColor?"on":""}" style="background:${h}" data-color="${h}" aria-label="${l}"></button>`).join("")}
+$("eSlots").onclick=e=>{const b=e.target.closest("[data-slot]");if(!b)return;const s=b.dataset.slot;if(editSlots[s])delete editSlots[s];else editSlots[s]=1;renderEdit()};
+$("eColors").onclick=e=>{const b=e.target.closest("[data-color]");if(b){editColor=b.dataset.color;renderEdit()}};
+$("eName").oninput=()=>{const k=ALIAS[$("eName").value.trim().toLowerCase()];if(k&&!$("eWhat").value)$("eWhat").value=INFO[k].what};
+$("eSave").onclick=()=>{const name=$("eName").value.trim();const slots=SL.filter(s=>editSlots[s]);
+ if(!name){ask("Falta o nome","Escreva o nome do remédio.","Entendi",null);return}
+ if(!slots.length){ask("Escolha um horário","Toque em Manhã, Tarde ou Noite.","Entendi",null);return}
+ const info=ALIAS[name.toLowerCase()]||"";const what=$("eWhat").value.trim(),dose=$("eDose").value.trim();
+ let m=D.meds.find(x=>x.id===editId);if(!m){m={id:"m"+Date.now().toString(36)};D.meds.push(m)}
+ Object.assign(m,{name,what,dose,slots,color:editColor,info});save();stack=[];infoId=m.id;show("meds");};
+$("eDel").onclick=()=>{const m=D.meds.find(x=>x.id===editId);if(!m)return;ask("Apagar "+m.name+"?","Ele sai da lista e o alarme deixa de avisar.","Sim, apagar",()=>{D.meds=D.meds.filter(x=>x.id!==editId);save();stack=[];show("meds")})};
+$("addBtn").onclick=()=>openEdit(null);
+
+function renderSet(){
+ $("tSlots").innerHTML=SL.map(s=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center"><label for="t${s}" style="font-size:22px">${SN[s]}</label><input type="time" id="t${s}" value="${esc(D.slots[s])}"></div>`).join("");
+ const P=A?[
+  ["Avisos do app","Precisa estar ligado para tocar",A.notifOk(),"askNotif"],
+  ["Tela de alarme","Abre a tela mesmo com o celular bloqueado",A.fullOk(),"askFull"],
+  ["Economia de bateria","Deixe o app sem restrição",A.batteryOk(),"askBattery"]]:[["Abra no celular","Estas opções aparecem no app instalado",true,""]];
+ $("perms").innerHTML=P.map(([t,s,ok,fn])=>`<div class="perm ${ok?"":"bad"}"><div class="t"><b>${t}</b><span>${s}</span></div>${ok?'<span class="okb">✓ OK</span>':`<button type="button" data-perm="${fn}">Ligar</button>`}</div>`).join("")}
+$("perms").onclick=e=>{const b=e.target.closest("[data-perm]");if(b&&A)A[b.dataset.perm]()};
+$("tSave").onclick=()=>{SL.forEach(s=>{const v=$("t"+s).value;if(/^\d\d:\d\d$/.test(v))D.slots[s]=v});save();$("tMsg").textContent="Horários salvos ✓";setTimeout(()=>$("tMsg").textContent="",3000);render()};
+$("test").onclick=()=>{if(!A){$("testMsg").textContent="O teste funciona no app instalado.";return}const n=now();const s=SL.find(x=>left(n.date,x).length)||"m";A.testAlarm(s);$("testMsg").textContent="Pronto! O alarme toca em 1 minuto.";};
+
+/* ---------- alarme ---------- */
+function openAlarm(s,fromApp){alarmSlot=s;const n=now();if(!left(n.date,s).length){finishSlot(s);return}show(fromApp?"wait":"alarm");if(fromApp){waitEnd=0;renderWait()}}
+window.showAlarm=s=>{if(SL.includes(s))openAlarm(s,false)};
+function renderAlarm(){const s=alarmSlot,n=now(),l=left(n.date,s);
+ $("aWhen").textContent=SN[s]+" · "+showT(D.slots[s]);$("aCount").textContent=`TOME ${l.length===1?"ESTE REMÉDIO":"ESTES "+l.length+" REMÉDIOS"}:`;
+ $("aList").innerHTML=l.map((m,i)=>`<div class="row" style="${i?"":"border-top:0"}"><span class="pill" style="background:${esc(m.color)};width:54px;height:54px">${PILL}</span><span class="nm"><b style="font-size:27px">${esc(m.name)}</b><span>${esc(m.dose||whatOf(m))}</span></span></div>`).join("")}
+$("aGo").onclick=()=>{if(A)A.willTake(alarmSlot);waitEnd=Date.now()+5*60000;show("wait")};
+function renderWait(){const s=alarmSlot,n=now();$("wList").innerHTML=medsOf(s).map(m=>rowHTML(m,s,n.date,"wait")).join("");tickWait()}
+function tickWait(){const c=$("wCd");if(!waitEnd){c.textContent="";c.style.display="none";return}c.style.display="";const r=Math.max(0,Math.ceil((waitEnd-Date.now())/1000));c.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0")}
+$("wAll").onclick=()=>ask("Você já engoliu todos?","Toque em Sim só se já tomou todos os remédios de agora.","Sim, já tomei",()=>{medsOf(alarmSlot).forEach(m=>{if(!isTaken(now().date,alarmSlot,m.id))mark(alarmSlot,m.id,true)});finishSlot(alarmSlot)});
+function finishSlot(s){if(A)A.silence(s);save();$("dTxt").textContent="Os remédios da "+SN[s].toLowerCase()+" foram tomados.";show("done");setTimeout(()=>{if(cur==="done")closeDone()},6000)}
+function closeDone(){if(location.hash.startsWith("#alarme")){if(A)A.close();else show("home")}else{stack=[];show("home")}}
+$("dOk").onclick=closeDone;
+
+/* ---------- toques nas listas ---------- */
+document.addEventListener("click",e=>{
+ const i=e.target.closest("[data-info]");if(i&&!["alarm","wait"].includes(cur)){infoId=i.dataset.info;show("info",true);return}
+ const b=e.target.closest("[data-mark]");if(!b)return;const s=b.dataset.s,id=b.dataset.mark,m=D.meds.find(x=>x.id===id),n=now();
+ if(isTaken(n.date,s,id)){ask("Desmarcar "+m.name+"?","Use só se marcou por engano.","Sim, desmarcar",()=>{mark(s,id,false);render()});return}
+ if(b.dataset.mode==="wait"){mark(s,id,true);if(!left(n.date,s).length)finishSlot(s);else render();return}
+ ask("Já tomou o "+m.name+"?","Toque em Sim só depois de engolir o remédio.","Sim, já tomei",()=>{mark(s,id,true);if(!left(n.date,s).length&&cur==="home"){alarmSlot=s;finishSlot(s)}else render()});
+});
+
+function render(){({home:renderHome,week:renderWeek,meds:renderMeds,info:renderInfo,edit:renderEdit,set:renderSet,alarm:renderAlarm,wait:renderWait}[cur]||(()=>{}))()}
+window.onResumeApp=()=>{load();render()};
+
+load();
+const h=location.hash.match(/^#alarme-([mtn])/);
+if(h)openAlarm(h[1],false);else show("home");
+setInterval(()=>{if(cur==="wait")tickWait();},1000);
+setInterval(()=>{if(["home","week"].includes(cur))render()},20000);
+}
+</script>
+</body>
+</html>

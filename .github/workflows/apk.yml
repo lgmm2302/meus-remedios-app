@@ -1,0 +1,31 @@
+name: Gerar APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Ferramentas do Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Compilar
+        run: python3 build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Meus-Remedios-APK
+          path: Meus Remedios.apk
+      - name: Publicar para baixar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "Meus Remedios.apk" MeusRemedios.apk
+          gh release delete instalar -y --cleanup-tag || true
+          gh release create instalar MeusRemedios.apk -t "Meus Remédios - instalar" -n "Baixe MeusRemedios.apk no celular Android e toque para instalar."
