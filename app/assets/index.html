@@ -34,6 +34,7 @@ h1,h2,p{margin:0}
 .ch .st{font-size:16px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff}
 .card.ok .st{background:var(--green);color:#fff}.card.late .st{background:var(--red);color:#fff}
 .row{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid #e6eaef;min-height:72px;width:100%;text-align:left;border-radius:0}
+.ph{flex:none;border-radius:14px;background:#fff;border:2px solid var(--line);overflow:hidden;display:grid;place-items:center;padding:0}.ph img{width:100%;height:100%;object-fit:contain}
 .pill{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 .nm{flex:1;display:flex;flex-direction:column}
 .nm b{font-size:24px;line-height:1.15}
@@ -127,6 +128,11 @@ input:focus{outline:3px solid var(--orange);border-color:var(--orange)}
     <div style="display:flex;flex-direction:column;gap:6px"><label for="eName">Nome do remédio</label><input type="text" id="eName" autocomplete="off" placeholder="Ex.: Losartana"></div>
     <div style="display:flex;flex-direction:column;gap:6px"><label for="eWhat">Para que serve</label><input type="text" id="eWhat" autocomplete="off" placeholder="Ex.: Pressão alta"></div>
     <div style="display:flex;flex-direction:column;gap:6px"><label for="eDose">Quanto tomar (opcional)</label><input type="text" id="eDose" autocomplete="off" placeholder="Ex.: 1 comprimido"></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><label>Foto da caixa (ajuda a reconhecer)</label>
+      <div style="display:flex;gap:12px;align-items:center"><div class="ph" id="ePhView" style="width:96px;height:96px"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="ePhIn" class="big navy" style="min-height:56px;font-size:19px;border-radius:16px">Escolher foto</label>
+      <button type="button" id="ePhDel" style="font-size:17px;color:var(--red);min-height:44px;font-weight:700">Tirar a foto</button></div></div>
+      <input type="file" id="ePhIn" accept="image/*" style="display:none"></div>
     <div style="display:flex;flex-direction:column;gap:8px"><label>Em quais horários?</label><div id="eSlots" style="display:flex;flex-direction:column;gap:8px"></div></div>
     <div style="display:flex;flex-direction:column;gap:8px"><label>Cor para reconhecer</label><div class="sw" id="eColors"></div></div>
     <button class="big green" type="button" id="eSave" style="min-height:76px;font-size:26px">Salvar remédio</button>
@@ -204,6 +210,7 @@ const A=window.Android||null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PILL='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.7 8.7l4.6 6.6"/></svg>';
+const thumb=(m,z,tag)=>{tag=tag||"span";return m.photo?`<${tag} class="ph" style="width:${z}px;height:${z}px" ${tag=="button"?`type="button" data-info="${esc(m.id)}" aria-label="Ver ${esc(m.name)}"`:""}><img src="${esc(m.photo)}" alt=""></${tag}>`:`<${tag} class="pill" style="background:${esc(m.color)};width:${z}px;height:${z}px" ${tag=="button"?`type="button" data-info="${esc(m.id)}" aria-label="Ver ${esc(m.name)}"`:""}>${PILL}</${tag}>`};
 const CHECK='<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6"><path d="M5 12.5l5 5L19 7"/></svg>';
 
 /* ---------- dados ---------- */
@@ -214,7 +221,8 @@ function load(){try{D=JSON.parse(A?A.getData():localStorage.getItem("mr")||"null
   {id:"voextor",name:"Voextor",color:"#7048e8",slots:["m"],info:"voextor"},{id:"omega_t",name:"Ômega 3",color:"#e8a400",slots:["t"],info:"omega"},
   {id:"omega_n",name:"Ômega 3",color:"#e8a400",slots:["n"],info:"omega"},{id:"lipitor",name:"Lipitor",color:"#0c8599",slots:["n"],info:"lipitor"},
   {id:"coglive",name:"Coglive",color:"#c2255c",slots:["n"],info:"coglive"}],log:{}}}
- D.log=D.log||{};}
+ D.log=D.log||{};
+ const PH={benicar:["benicar.jpg","40 mg"],coglive:["coglive.jpg","16 mg"]};D.meds.forEach(m=>{const x=PH[m.id];if(x&&!m.photo){m.photo=x[0];if(!m.dose)m.dose=x[1]}})}
 function save(){const keys=Object.keys(D.log).sort();while(keys.length>90)delete D.log[keys.shift()];
  const j=JSON.stringify(D);if(A)A.saveData(j);else try{localStorage.setItem("mr",j)}catch(e){}}
 
@@ -238,7 +246,7 @@ const infoOf=m=>INFO[m.info]||{};
 const whatOf=m=>m.what||infoOf(m).what||"";
 
 /* ---------- navegação ---------- */
-let cur="home",stack=[],alarmSlot=null,waitEnd=0,editId=null,editSlots={},editColor=COLORS[0][0];
+let editPhoto="",cur="home",stack=[],alarmSlot=null,waitEnd=0,editId=null,editSlots={},editColor=COLORS[0][0];
 function show(id,push){if(push)stack.push(cur);cur=id;document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
  $("nav").style.display=["alarm","wait","done"].includes(id)?"none":"grid";
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render();}
@@ -255,7 +263,7 @@ $("dlgN").onclick=()=>$("dlg").classList.remove("on");
 /* ---------- telas ---------- */
 function rowHTML(m,s,date,mode){const t=isTaken(date,s,m.id),r=rec(date,s)[m.id];
  const sub=t?`<span style="color:var(--green);font-weight:700">Tomado às ${esc(r)}</span>`:`<span>${esc(whatOf(m))}${m.dose?" · "+esc(m.dose):""}</span>`;
- return `<div class="row"><button type="button" class="pill" style="background:${esc(m.color)}" data-info="${esc(m.id)}" aria-label="Ver ${esc(m.name)}">${PILL}</button>
+ return `<div class="row">${thumb(m,mode==="wait"?60:56,"button")}
   <button type="button" class="nm" style="text-align:left;padding:0;border-radius:0" data-info="${esc(m.id)}"><b>${esc(m.name)}</b>${sub}</button>
   <button type="button" class="box ${t?"on":""}" data-mark="${esc(m.id)}" data-s="${s}" data-mode="${mode}" aria-label="Marcar ${esc(m.name)}">${t?CHECK:""}</button></div>`}
 
@@ -280,25 +288,28 @@ function renderWeek(){const n=now(),nm=nowM(n);let g='<div></div>'+SL.map(s=>`<d
    const c=k===tot?"ok":fut?"fut":k?"part":"no";return `<div class="cell c-${c}">${{ok:"✓",part:"½",no:"✗",fut:"·"}[c]}</div>`}).join("")}
  $("wGrid").innerHTML=g}
 
-function renderMeds(){$("mList").innerHTML=D.meds.map((m,i)=>`<button type="button" class="row" style="${i?"":"border-top:0"}" data-info="${esc(m.id)}"><span class="pill" style="background:${esc(m.color)}">${PILL}</span><span class="nm"><b>${esc(m.name)}</b><span>${m.slots.map(s=>SN[s]+" "+showT(D.slots[s])).join(" · ")}</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4a5a6e" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button>`).join("")||'<div class="row">Nenhum remédio ainda.</div>'}
+function renderMeds(){$("mList").innerHTML=D.meds.map((m,i)=>`<button type="button" class="row" style="${i?"":"border-top:0"}" data-info="${esc(m.id)}">${thumb(m,56)}<span class="nm"><b>${esc(m.name)}</b><span>${m.slots.map(s=>SN[s]+" "+showT(D.slots[s])).join(" · ")}</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4a5a6e" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button>`).join("")||'<div class="row">Nenhum remédio ainda.</div>'}
 
 let infoId=null;
 function renderInfo(){const m=D.meds.find(x=>x.id===infoId);if(!m)return;const I=infoOf(m);
  $("iTop").style.background=m.color;$("iName").textContent=m.name;
  $("iSub").textContent=[I.sub,m.slots.map(s=>SN[s]+", às "+showT(D.slots[s])).join(" e ")].filter(Boolean).join(" · ");
  const sec=(k,v,c)=>v?`<div class="sec ${c||""}"><div class="k">${k}</div><div style="font-size:21px;line-height:1.35">${esc(v)}</div></div>`:"";
- $("iBody").innerHTML=sec("PARA QUE SERVE",I.serve||m.what)+sec("QUANTO TOMAR",m.dose)+sec("COMO TOMAR",I.como)+sec("ATENÇÃO",I.at,"warn")+
+ $("iBody").innerHTML=(m.photo?`<div class="sec" style="padding:10px;align-items:center"><img src="${esc(m.photo)}" alt="Caixa do ${esc(m.name)}" style="width:100%;max-height:260px;object-fit:contain"></div>`:"")+sec("PARA QUE SERVE",I.serve||m.what)+sec("QUANTO TOMAR",m.dose)+sec("COMO TOMAR",I.como)+sec("ATENÇÃO",I.at,"warn")+
   (I.serve?'<p class="note">Resumo simples da bula. Siga sempre a receita do médico.</p>':"")+
   `<button class="big navy" type="button" id="iEdit" style="min-height:66px;font-size:22px">Mudar este remédio</button>`;
  $("iEdit").onclick=()=>openEdit(m.id)}
 
 function openEdit(id){editId=id;const m=D.meds.find(x=>x.id===id);
  $("eTitle").textContent=m?"Mudar remédio":"Novo remédio";$("eName").value=m?m.name:"";$("eWhat").value=m?(m.what||infoOf(m).what||""):"";$("eDose").value=m&&m.dose||"";
- editSlots={};(m?m.slots:["m"]).forEach(s=>editSlots[s]=1);editColor=m?m.color:COLORS[D.meds.length%COLORS.length][0];$("eDel").style.display=m?"flex":"none";show("edit",true)}
+ editPhoto=m&&m.photo||"";editSlots={};(m?m.slots:["m"]).forEach(s=>editSlots[s]=1);editColor=m?m.color:COLORS[D.meds.length%COLORS.length][0];$("eDel").style.display=m?"flex":"none";show("edit",true)}
 function renderEdit(){
+ $("ePhView").innerHTML=editPhoto?`<img src="${esc(editPhoto)}" alt="">`:'<span style="font-size:15px;color:var(--mute);text-align:center">sem foto</span>';$("ePhDel").style.display=editPhoto?"block":"none";
  $("eSlots").innerHTML=SL.map(s=>`<button type="button" class="opt ${editSlots[s]?"on":""}" data-slot="${s}"><b>${SN[s]}</b><span style="font-size:22px;font-weight:700">${showT(D.slots[s])}</span><span class="box ${editSlots[s]?"on":""}" style="width:40px;height:40px">${editSlots[s]?CHECK:""}</span></button>`).join("");
  $("eColors").innerHTML=COLORS.map(([h,l])=>`<button type="button" class="${h===editColor?"on":""}" style="background:${h}" data-color="${h}" aria-label="${l}"></button>`).join("")}
 $("eSlots").onclick=e=>{const b=e.target.closest("[data-slot]");if(!b)return;const s=b.dataset.slot;if(editSlots[s])delete editSlots[s];else editSlots[s]=1;renderEdit()};
+$("ePhIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);editPhoto=c.toDataURL("image/jpeg",.8);renderEdit()};im.src=r.result};r.readAsDataURL(f);e.target.value=""};
+$("ePhDel").onclick=()=>{editPhoto="";renderEdit()};
 $("eColors").onclick=e=>{const b=e.target.closest("[data-color]");if(b){editColor=b.dataset.color;renderEdit()}};
 $("eName").oninput=()=>{const k=ALIAS[$("eName").value.trim().toLowerCase()];if(k&&!$("eWhat").value)$("eWhat").value=INFO[k].what};
 $("eSave").onclick=()=>{const name=$("eName").value.trim();const slots=SL.filter(s=>editSlots[s]);
@@ -306,7 +317,7 @@ $("eSave").onclick=()=>{const name=$("eName").value.trim();const slots=SL.filter
  if(!slots.length){ask("Escolha um horário","Toque em Manhã, Tarde ou Noite.","Entendi",null);return}
  const info=ALIAS[name.toLowerCase()]||"";const what=$("eWhat").value.trim(),dose=$("eDose").value.trim();
  let m=D.meds.find(x=>x.id===editId);if(!m){m={id:"m"+Date.now().toString(36)};D.meds.push(m)}
- Object.assign(m,{name,what,dose,slots,color:editColor,info});save();stack=[];infoId=m.id;show("meds");};
+ Object.assign(m,{name,what,dose,slots,color:editColor,info,photo:editPhoto});save();stack=[];infoId=m.id;show("meds");};
 $("eDel").onclick=()=>{const m=D.meds.find(x=>x.id===editId);if(!m)return;ask("Apagar "+m.name+"?","Ele sai da lista e o alarme deixa de avisar.","Sim, apagar",()=>{D.meds=D.meds.filter(x=>x.id!==editId);save();stack=[];show("meds")})};
 $("addBtn").onclick=()=>openEdit(null);
 
@@ -326,7 +337,7 @@ function openAlarm(s,fromApp){alarmSlot=s;const n=now();if(!left(n.date,s).lengt
 window.showAlarm=s=>{if(SL.includes(s))openAlarm(s,false)};
 function renderAlarm(){const s=alarmSlot,n=now(),l=left(n.date,s);
  $("aWhen").textContent=SN[s]+" · "+showT(D.slots[s]);$("aCount").textContent=`TOME ${l.length===1?"ESTE REMÉDIO":"ESTES "+l.length+" REMÉDIOS"}:`;
- $("aList").innerHTML=l.map((m,i)=>`<div class="row" style="${i?"":"border-top:0"}"><span class="pill" style="background:${esc(m.color)};width:54px;height:54px">${PILL}</span><span class="nm"><b style="font-size:27px">${esc(m.name)}</b><span>${esc(m.dose||whatOf(m))}</span></span></div>`).join("")}
+ $("aList").innerHTML=l.map((m,i)=>`<div class="row" style="${i?"":"border-top:0"}">${thumb(m,72)}<span class="nm"><b style="font-size:27px">${esc(m.name)}</b><span>${esc(m.dose||whatOf(m))}</span></span></div>`).join("")}
 $("aGo").onclick=()=>{if(A)A.willTake(alarmSlot);waitEnd=Date.now()+5*60000;show("wait")};
 function renderWait(){const s=alarmSlot,n=now();$("wList").innerHTML=medsOf(s).map(m=>rowHTML(m,s,n.date,"wait")).join("");tickWait()}
 function tickWait(){const c=$("wCd");if(!waitEnd){c.textContent="";c.style.display="none";return}c.style.display="";const r=Math.max(0,Math.ceil((waitEnd-Date.now())/1000));c.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0")}
